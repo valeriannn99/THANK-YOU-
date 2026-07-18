@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You!</title>
+    <!-- Importing a classic 8-bit retro font -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Retro Game Boy / Arcade Aesthetic */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #1a1a24;
+            background-image: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            font-family: 'Press Start 2P', monospace;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            text-align: center;
+            color: #00ffcc;
+            text-shadow: 3px 3px #ff0055;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* The Scene Wrapper for 3D perspective */
+        .scene {
+            width: 200px;
+            height: 240px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin-bottom: 2rem;
+        }
+
+        /* 3D Book Container */
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Pixel Art Box-Shadow Technique for Book Edges */
+        .cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ff0055;
+            border: 8px solid #fff;
+            box-shadow: 
+                0 0 0 4px #1a1a24,
+                8px 8px 0 0 #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            border-radius: 4px;
+        }
+
+        /* The Emblem on the Front Cover */
+        .cover::before {
+            content: '';
+            width: 40px;
+            height: 40px;
+            background: #00ffcc;
+            box-shadow: 
+                0 -8px 0 #00ffcc, 0 8px 0 #00ffcc,
+                -8px 0 0 #00ffcc, 8px 0 0 #00ffcc;
+        }
+
+        /* Inside Pages (Hidden until opened) */
+        .pages {
+            position: absolute;
+            width: 95%;
+            height: 95%;
+            top: 2.5%;
+            left: 2.5%;
+            background: #f4edd4;
+            border: 6px solid #222;
+            color: #222;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: rotateY(180deg);
+            backface-visibility: hidden;
+            box-shadow: inset 4px 4px 0 #ddd;
+        }
+
+        .page-line {
+            height: 4px;
+            background: #bbb;
+            margin: 8px 0;
+            width: 100%;
+        }
+
+        /* Interaction States */
+        .scene:hover .book {
+            transform: scale(1.05);
+        }
+
+        /* Active/Open Class triggered by JS */
+        .scene.open .book {
+            transform: rotateY(180deg) scale(1.1);
+        }
+
+        /* RPG Dialogue Box for the animated text */
+        .dialogue-box {
+            width: 90%;
+            max-width: 600px;
+            background: #111;
+            border: 6px solid #fff;
+            padding: 20px;
+            min-height: 120px;
+            box-shadow: 0 0 0 6px #111, 10px 10px 0 rgba(0,0,0,0.4);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            position: relative;
+        }
+
+        .dialogue-box.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .text-container {
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: #fff;
+        }
+
+        /* The blinking prompt cursor at the end of the text */
+        .cursor {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #00ffcc;
+            margin-left: 5px;
+            animation: blink 0.6s infinite steps(2, start);
+        }
+
+        @keyframes blink {
+            to { visibility: hidden; }
+        }
+
+        /* Hint text below */
+        .hint {
+            margin-top: 10px;
+            font-size: 0.5rem;
+            color: #666;
+            text-align: center;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="title-prompt">\[ SYSTEM: INSTRUCTOR APPRAISAL DETECTED \]<br><span style="font-size: 0.7rem; color: #fff;">CLICK BOOK TO BOOT</span></h1>
+
+    <div class="scene" id="book-scene" onclick="openBook()">
+        <div class="book">
+            <!-- Front Cover -->
+            <div class="cover"></div>
+            <!-- Inside Open Page -->
+            <div class="pages">
+                <div>
+                    <div class="page-line" style="width: 40%;"></div>
+                    <div class="page-line" style="width: 85%;"></div>
+                    <div class="page-line" style="width: 70%;"></div>
+                </div>
+                <div style="font-size: 1.5rem; text-align: center; color: #ff0055;">♥</div>
+                <div>
+                    <div class="page-line" style="width: 90%;"></div>
+                    <div class="page-line" style="width: 60%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dialogue-box" id="dialogue-box">
+        <div class="text-container" id="typing-text"></div>
+        <span class="cursor" id="custom-cursor" style="display: none;"></span>
+        <div class="hint" id="footer-hint">Press refresh to replay</div>
+    </div>
+
+    <script>
+        // The message that will type out dynamically
+        const message = "Thank You for being such an amazing mentor. I have always got to learn from you, may it be the lecture or a life lesson. You inspire me.  🚀";
+        
+        let hasOpened = false;
+
+        function openBook() {
+            if (hasOpened) return; // Prevent clicking multiple times running the text logic again
+            hasOpened = true;
+
+            // 1. Flip the book open using class toggle
+            const scene = document.getElementById('book-scene');
+            scene.classList.add('open');
+
+            // 2. Clear old title text smoothly
+            document.getElementById('title-prompt').innerHTML = "\[ EMOTION_ENGINE: RUNNING \]";
+
+            // 3. Deliberate timing delay to let book open before showing dialogue box
+            setTimeout(() => {
+                const dialogueBox = document.getElementById('dialogue-box');
+                dialogueBox.classList.add('show');
+                typeWriter(message, 0);
+            }, 800);
+        }
+
+        function typeWriter(text, i) {
+            const textContainer = document.getElementById('typing-text');
+            const cursor = document.getElementById('custom-cursor');
+            
+            // Show cursor when typing starts
+            cursor.style.display = "inline-block";
+
+            if (i < text.length) {
+                textContainer.innerHTML += text.charAt(i);
+                // Adjust typing speed here (in milliseconds)
+                setTimeout(() => {
+                    typeWriter(text, i + 1);
+                }, 40); 
+            }
+        }
+    </script>
+</body>
+</html>
